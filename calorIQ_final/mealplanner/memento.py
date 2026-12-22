@@ -20,6 +20,7 @@ class MealSnapshot:  # Memento
     _protein: float = 0.0
     _carbs: float = 0.0
     _fat: float = 0.0
+    _photos: tuple[str, ...] = ()
 
 
 MEAL_FIELDS = (
@@ -32,6 +33,7 @@ MEAL_FIELDS = (
     "protein",
     "carbs",
     "fat",
+    "photos",
 )
 
 
@@ -49,6 +51,7 @@ class MealEntry:  # Originator
         protein: float = 0.0,
         carbs: float = 0.0,
         fat: float = 0.0,
+        photos: tuple[str, ...] | list[str] = (),
     ) -> None:
         self._assign(
             self._validated(
@@ -62,6 +65,7 @@ class MealEntry:  # Originator
                     protein=protein,
                     carbs=carbs,
                     fat=fat,
+                    photos=photos,
                 )
             )
         )
@@ -73,6 +77,19 @@ class MealEntry:  # Originator
         result = {"name": data["name"].strip()}
         for key, value in data.items():
             if key == "name":
+                continue
+            if key == "photos":
+                if not isinstance(value, (list, tuple)) or len(value) > 20:
+                    raise ValueError("Choose at most 20 photo names.")
+                if any(
+                    not isinstance(name, str)
+                    or not name.strip()
+                    or len(name) > 255
+                    or any(c in name for c in ("/", "\\", "\n", "\r", "\x00"))
+                    for name in value
+                ):
+                    raise ValueError("Photo names must be valid file names.")
+                result[key] = tuple(name.strip() for name in value)
                 continue
             value = float(value)
             if (
@@ -144,6 +161,10 @@ class MealEntry:  # Originator
     @property
     def fat(self):
         return self._fat
+
+    @property
+    def photos(self):
+        return self._photos
 
 
 class EditHistory:  # Caretaker

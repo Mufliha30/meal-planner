@@ -140,7 +140,19 @@ class VisionService:
             if not isinstance(foods, list):
                 raise TypeError
             validated = [
-                MealEntry(**{k: v for k, v in f.items() if k in MEAL_FIELDS}).as_dict()
+                {
+                    k: v
+                    for k, v in MealEntry(
+                        **{
+                            k: v
+                            for k, v in f.items()
+                            if k in MEAL_FIELDS and k != "photos"
+                        }
+                    )
+                    .as_dict()
+                    .items()
+                    if k != "photos"
+                }
                 for f in foods
             ]
         except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:

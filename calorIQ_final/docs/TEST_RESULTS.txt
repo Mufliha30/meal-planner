@@ -1,45 +1,52 @@
-calorIQ final — verification
-Python runtime (Linux; Windows instructions in README)
-Python 3.12.16
-pytest 9.2.0
-ruff 0.17.8
-
-Application coverage, all runtime modules; tests excluded:
 ============================= test session starts ==============================
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
 cachedir: .pytest_cache
-rootdir: /workspace/scratch/6092a29c0153/calorIQ
+rootdir: /workspace/scratch/6092a29c0153/phase3
 configfile: pyproject.toml
-plugins: cov-7.1.0
-collecting ... collected 26 items
+plugins: cov-7.1.0, anyio-4.14.2
+collecting ... collected 31 items
 
 tests/test_all.py::test_memento_undo_redo_restores_exact_state PASSED    [  3%]
-tests/test_all.py::test_snapshot_is_immutable PASSED                     [  7%]
-tests/test_all.py::test_history_limit_and_redo_cleared PASSED            [ 11%]
-tests/test_all.py::test_meal_validation_and_all_fields PASSED            [ 15%]
-tests/test_all.py::test_strategies PASSED                                [ 19%]
-tests/test_all.py::test_factory PASSED                                   [ 23%]
-tests/test_all.py::test_service_log_edit_undo_persist PASSED             [ 26%]
-tests/test_all.py::test_dashboard_empty_day_and_renal_progress PASSED    [ 30%]
-tests/test_all.py::test_goals_and_weights_and_restart PASSED             [ 34%]
-tests/test_all.py::test_vision PASSED                                    [ 38%]
-tests/test_web.py::test_http_photo_dashboard_and_macro_history PASSED    [ 42%]
-tests/test_web.py::test_goal_strategy_water_and_isolation PASSED         [ 46%]
-tests/test_web.py::test_registration_login_logout PASSED                 [ 50%]
-tests/test_web.py::test_http_errors_and_html PASSED                      [ 53%]
-tests/test_web.py::test_real_recognition_responses PASSED                [ 57%]
-tests/test_web.py::test_provider_http_errors[429-quota] PASSED           [ 61%]
-tests/test_web.py::test_provider_http_errors[401-denied] PASSED          [ 65%]
-tests/test_web.py::test_provider_http_errors[404-not found] PASSED       [ 69%]
-tests/test_web.py::test_provider_http_errors[503-unavailable] PASSED     [ 73%]
-tests/test_web.py::test_legacy_database_migration PASSED                 [ 76%]
+tests/test_all.py::test_snapshot_is_immutable PASSED                     [  6%]
+tests/test_all.py::test_history_limit_and_redo_cleared PASSED            [  9%]
+tests/test_all.py::test_meal_validation_and_all_fields PASSED            [ 12%]
+tests/test_all.py::test_strategies PASSED                                [ 16%]
+tests/test_all.py::test_factory PASSED                                   [ 19%]
+tests/test_all.py::test_service_log_edit_undo_persist PASSED             [ 22%]
+tests/test_all.py::test_dashboard_empty_day_and_renal_progress PASSED    [ 25%]
+tests/test_all.py::test_goals_and_weights_and_restart PASSED             [ 29%]
+tests/test_all.py::test_vision PASSED                                    [ 32%]
+tests/test_phase3.py::test_observer_notifications_and_undo PASSED        [ 35%]
+tests/test_phase3.py::test_export_strategies_and_isolation PASSED        [ 38%]
+tests/test_phase3.py::test_photo_snapshot_immutable_and_validation PASSED [ 41%]
+tests/test_phase3.py::test_photo_edits_persist_and_validate_before_checkpoint PASSED [ 45%]
+tests/test_web.py::test_http_photo_dashboard_and_macro_history PASSED    [ 48%]
+tests/test_web.py::test_goal_strategy_water_and_isolation PASSED         [ 51%]
+tests/test_web.py::test_registration_login_logout PASSED                 [ 54%]
+tests/test_web.py::test_http_errors_and_html PASSED                      [ 58%]
+tests/test_web.py::test_real_recognition_responses PASSED                [ 61%]
+tests/test_web.py::test_provider_http_errors[429-quota] PASSED           [ 64%]
+tests/test_web.py::test_provider_http_errors[401-denied] PASSED          [ 67%]
+tests/test_web.py::test_provider_http_errors[404-not found] PASSED       [ 70%]
+tests/test_web.py::test_provider_http_errors[503-unavailable] PASSED     [ 74%]
+tests/test_web.py::test_legacy_database_migration PASSED                 [ 77%]
 tests/test_web.py::test_demo_repeatable PASSED                           [ 80%]
-tests/test_web.py::test_registered_account_persistence_and_hash PASSED   [ 84%]
-tests/test_web.py::test_planner_preferences_grocery_isolation PASSED     [ 88%]
-tests/test_web.py::test_local_recognition_and_ai_plan PASSED             [ 92%]
-tests/test_web.py::test_local_chat_transport PASSED                      [ 96%]
-tests/test_web.py::test_offline_sample_barcode_and_decoder PASSED        [100%]
+tests/test_web.py::test_registered_account_persistence_and_hash PASSED   [ 83%]
+tests/test_web.py::test_planner_preferences_grocery_isolation PASSED     [ 87%]
+tests/test_web.py::test_local_recognition_and_ai_plan PASSED             [ 90%]
+tests/test_web.py::test_local_chat_transport PASSED                      [ 93%]
+tests/test_web.py::test_offline_sample_barcode_and_decoder PASSED        [ 96%]
+tests/test_web.py::test_phase3_http_roundtrip PASSED                     [100%]
 
+=============================== warnings summary ===============================
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.16-final-0 _______________
 
@@ -47,41 +54,24 @@ Name                      Stmts   Miss Branch BrPart  Cover   Missing
 ---------------------------------------------------------------------
 main.py                      18      1      2      1    90%   27
 mealplanner/__init__.py       0      0      0      0   100%
-mealplanner/database.py      86      0      6      0   100%
+mealplanner/database.py      96      0      8      0   100%
+mealplanner/export.py        24      0      6      1    97%   31->33
 mealplanner/factory.py       23      0     10      0   100%
-mealplanner/memento.py       94      1     16      1    98%   98
+mealplanner/memento.py      105      1     22      1    98%   115
+mealplanner/observer.py      24      0      4      0   100%
 mealplanner/planner.py       44      2     14      3    91%   153, 189->180, 204
-mealplanner/services.py     132      0     30      2    99%   49->51, 178->183
+mealplanner/services.py     159      0     34      3    98%   57->60, 109->exit, 216->221
 mealplanner/strategy.py      34      0      6      0   100%
-mealplanner/vision.py       107      8     34      6    90%   58, 69, 75, 90-91, 97->99, 132, 141, 158->160, 211
-webapp.py                   129     13     66      3    92%   125-126, 134, 149-150, 156-162, 166
+mealplanner/vision.py       107      8     34      6    90%   58, 69, 75, 90-91, 97->99, 132, 141, 170->172, 223
+webapp.py                   132     13     68      3    92%   131-132, 140, 155-156, 162-168, 172
 ---------------------------------------------------------------------
-TOTAL                       667     25    184     16    95%
-Required test coverage of 80% reached. Total coverage: 95.18%
-============================== 26 passed in 0.68s ==============================
-
+TOTAL                       766     25    208     18    96%
+Required test coverage of 80% reached. Total coverage: 95.59%
+======================== 31 passed, 1 warning in 0.84s =========================
 All checks passed!
-15 files already formatted
+18 files already formatted
 
-JavaScript syntax:
-Passed
-HTML-validate static document:
-0 errors / 0 warnings (HTML-validate, not W3C Nu conformance certification)
-
-Actual Chromium verification:
-Original UI smoke: all six pages at 375, 768, 1920 px; account switching, theme reload, simulated photo scan, portion recalculation, meal edit, macro undo/redo, saved goal, selected strategy, registration, login/logout passed.
-Expanded UI smoke: actual UPC-A barcode photo decoded by bundled ZXing, offline demo product lookup, log, search, personalized vegetarian/Indian plan, grocery add/check/remove and persistence, water, weight, photo upload, missing Ollama message, demo fallback passed.
-36 viewport/theme/page combinations: no horizontal overflow. 24 populated-page axe-core WCAG 2.0/2.1 A/AA scans: zero automated violations. No JavaScript page errors.
-Sample local initial load to dashboard heading: 0.114 seconds (one run, not a typical internet benchmark).
-Live model inference, external API responses, physical camera and full manual WCAG audit remain unverified. Local transport/parser and provider errors mocked in automated tests.
-
-Console demo run 1:
-Totals: {'calories': 480.0, 'sodium_mg': 425.0, 'potassium_mg': 405.0, 'phosphorus_mg': 288.0, 'protein': 47.0, 'carbs': 45.0, 'fat': 11.5}
-After edit: 550.0
-After undo: 480.0
-Renal check: ['sodium_mg']
-Console demo run 2:
-Totals: {'calories': 480.0, 'sodium_mg': 425.0, 'potassium_mg': 405.0, 'phosphorus_mg': 288.0, 'protein': 47.0, 'carbs': 45.0, 'fat': 11.5}
-After edit: 550.0
-After undo: 480.0
-Renal check: ['sodium_mg']
+JavaScript: Node --check passed for inline scripts.
+Browser smoke attempt: could not launch Chromium because its executable was
+missing in this environment; no interactive browser pass is claimed.
+Live Ollama/cloud inference and camera hardware not tested here.

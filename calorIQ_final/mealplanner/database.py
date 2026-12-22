@@ -5,7 +5,7 @@ import sqlite3
 
 from mealplanner.memento import MEAL_FIELDS, MealEntry
 
-COLUMNS = "name, calories, portion, sodium, potassium, phosphorus, protein, carbs, fat"
+COLUMNS = "name, calories, portion, sodium, potassium, phosphorus, protein, carbs, fat, photos"
 
 
 class Database:
@@ -16,7 +16,7 @@ class Database:
                 CREATE TABLE IF NOT EXISTS meals (id INTEGER PRIMARY KEY, user TEXT,
                     day TEXT, name TEXT, calories REAL, portion REAL, sodium REAL,
                     potassium REAL, phosphorus REAL, protein REAL DEFAULT 0,
-                    carbs REAL DEFAULT 0, fat REAL DEFAULT 0);
+                    carbs REAL DEFAULT 0, fat REAL DEFAULT 0, photos TEXT DEFAULT '[]');
                 CREATE TABLE IF NOT EXISTS goals (user TEXT PRIMARY KEY, calories REAL);
                 CREATE TABLE IF NOT EXISTS weights (id INTEGER PRIMARY KEY, user TEXT, day TEXT, kg REAL);
                 CREATE TABLE IF NOT EXISTS settings (user TEXT, day TEXT, water INTEGER, PRIMARY KEY(user,day));
@@ -31,6 +31,10 @@ class Database:
                     self._conn.execute(
                         f"ALTER TABLE meals ADD COLUMN {field} REAL DEFAULT 0"
                     )
+            if "photos" not in cols:
+                self._conn.execute(
+                    "ALTER TABLE meals ADD COLUMN photos TEXT DEFAULT '[]'"
+                )
             if self._conn.execute(
                 "SELECT name FROM sqlite_master WHERE name='extras' AND type='table'"
             ).fetchone():
@@ -49,33 +53,49 @@ class Database:
     def __exit__(self, *_):
         self.close()
 
+    @staticmethod
+    def _meal_values(entry):
+        return tuple(
+            json.dumps(entry.photos) if key == "photos" else getattr(entry, key)
+            for key in MEAL_FIELDS
+        )
+
+    @staticmethod
+    def _meal_from_row(row):
+        return MealEntry(*row[:-1], photos=json.loads(row[-1] or "[]"))
+
     def add_meal(self, user, day, e):
         with self._conn:
             cur = self._conn.execute(
-                f"INSERT INTO meals (user,day,{COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                (user, day, *(getattr(e, k) for k in MEAL_FIELDS)),
+                f"INSERT INTO meals (user,day,{COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (user, day, *self._meal_values(e)),
             )
         return int(cur.lastrowid)
 
     def update_meal(self, meal_id, e):
         with self._conn:
             self._conn.execute(
-                "UPDATE meals SET name=?,calories=?,portion=?,sodium=?,potassium=?,phosphorus=?,protein=?,carbs=?,fat=? WHERE id=?",
-                (*(getattr(e, k) for k in MEAL_FIELDS), meal_id),
+                "UPDATE meals SET name=?,calories=?,portion=?,sodium=?,potassium=?,phosphorus=?,protein=?,carbs=?,fat=?,photos=? WHERE id=?",
+                (*self._meal_values(e), meal_id),
             )
 
     def get_meal(self, meal_id):
         row = self._conn.execute(
             f"SELECT {COLUMNS} FROM meals WHERE id=?", (meal_id,)
         ).fetchone()
-        return MealEntry(*row) if row else None
+        return self._meal_from_row(row) if row else None
 
     def get_meals(self, user, day):
         rows = self._conn.execute(
             f"SELECT id,{COLUMNS} FROM meals WHERE user=? AND day=? ORDER BY id",
             (user, day),
         ).fetchall()
-        return [(r[0], MealEntry(*r[1:])) for r in rows]
+        return [(r[0], self._meal_from_row(r[1:])) for r in rows]
+
+    def meal_context(self, meal_id):
+        return self._conn.execute(
+            "SELECT user,day FROM meals WHERE id=?", (meal_id,)
+        ).fetchone()
 
     def delete_meal(self, meal_id):
         with self._conn:
