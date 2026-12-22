@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1396" viewBox="0 0 1140 1396"><rect width="100%" height="100%" fill="white"/><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#49356d"/></marker></defs><g font-family="Arial" fill="#251b38"><text x="24" y="30" font-weight="bold" font-size="22">AMP-8 — Edit, undo and redo</text>
+<rect x="19.0" y="48" width="152" height="35" rx="5" fill="#eee4ff" stroke="#6542a0"/><text x="95.0" y="70" text-anchor="middle" font-size="13" font-weight="bold">User / browser</text><path d="M95.0 83 V1381" stroke="#b6a4cd" stroke-dasharray="5 5"/>
+<rect x="209.0" y="48" width="152" height="35" rx="5" fill="#eee4ff" stroke="#6542a0"/><text x="285.0" y="70" text-anchor="middle" font-size="13" font-weight="bold">Application</text><path d="M285.0 83 V1381" stroke="#b6a4cd" stroke-dasharray="5 5"/>
+<rect x="399.0" y="48" width="152" height="35" rx="5" fill="#eee4ff" stroke="#6542a0"/><text x="475.0" y="70" text-anchor="middle" font-size="13" font-weight="bold">MealService</text><path d="M475.0 83 V1381" stroke="#b6a4cd" stroke-dasharray="5 5"/>
+<rect x="589.0" y="48" width="152" height="35" rx="5" fill="#eee4ff" stroke="#6542a0"/><text x="665.0" y="70" text-anchor="middle" font-size="13" font-weight="bold">MealEntry</text><path d="M665.0 83 V1381" stroke="#b6a4cd" stroke-dasharray="5 5"/>
+<rect x="779.0" y="48" width="152" height="35" rx="5" fill="#eee4ff" stroke="#6542a0"/><text x="855.0" y="70" text-anchor="middle" font-size="13" font-weight="bold">EditHistory</text><path d="M855.0 83 V1381" stroke="#b6a4cd" stroke-dasharray="5 5"/>
+<rect x="969.0" y="48" width="152" height="35" rx="5" fill="#eee4ff" stroke="#6542a0"/><text x="1045.0" y="70" text-anchor="middle" font-size="13" font-weight="bold">Database</text><path d="M1045.0 83 V1381" stroke="#b6a4cd" stroke-dasharray="5 5"/>
+<line x1="95.0" y1="115" x2="285.0" y2="115" stroke="#49356d"  marker-end="url(#a)"/><text x="190.0" y="106" text-anchor="middle" font-size="12">POST edit</text>
+<line x1="285.0" y1="173" x2="475.0" y2="173" stroke="#49356d"  marker-end="url(#a)"/><text x="380.0" y="164" text-anchor="middle" font-size="12">edit_meal(id, changes)</text>
+<line x1="475.0" y1="231" x2="665.0" y2="231" stroke="#49356d"  marker-end="url(#a)"/><text x="570.0" y="222" text-anchor="middle" font-size="12">validate_edit(**changes)</text>
+<line x1="665.0" y1="289" x2="475.0" y2="289" stroke="#49356d" stroke-dasharray="6 4" marker-end="url(#a)"/><text x="570.0" y="280" text-anchor="middle" font-size="12">valid or ValueError (no checkpoint)</text>
+<line x1="475.0" y1="347" x2="855.0" y2="347" stroke="#49356d"  marker-end="url(#a)"/><text x="665.0" y="338" text-anchor="middle" font-size="12">checkpoint() if valid</text>
+<line x1="855.0" y1="405" x2="665.0" y2="405" stroke="#49356d"  marker-end="url(#a)"/><text x="760.0" y="396" text-anchor="middle" font-size="12">save()</text>
+<line x1="665.0" y1="463" x2="855.0" y2="463" stroke="#49356d" stroke-dasharray="6 4" marker-end="url(#a)"/><text x="760.0" y="454" text-anchor="middle" font-size="12">MealSnapshot</text>
+<line x1="475.0" y1="521" x2="665.0" y2="521" stroke="#49356d"  marker-end="url(#a)"/><text x="570.0" y="512" text-anchor="middle" font-size="12">edit(**changes)</text>
+<line x1="475.0" y1="579" x2="1045.0" y2="579" stroke="#49356d"  marker-end="url(#a)"/><text x="760.0" y="570" text-anchor="middle" font-size="12">update_meal(id, entry)</text>
+<line x1="285.0" y1="637" x2="95.0" y2="637" stroke="#49356d" stroke-dasharray="6 4" marker-end="url(#a)"/><text x="190.0" y="628" text-anchor="middle" font-size="12">Updated state / error</text>
+<line x1="95.0" y1="695" x2="285.0" y2="695" stroke="#49356d"  marker-end="url(#a)"/><text x="190.0" y="686" text-anchor="middle" font-size="12">POST undo</text>
+<line x1="285.0" y1="753" x2="475.0" y2="753" stroke="#49356d"  marker-end="url(#a)"/><text x="380.0" y="744" text-anchor="middle" font-size="12">undo(id)</text>
+<line x1="475.0" y1="811" x2="855.0" y2="811" stroke="#49356d"  marker-end="url(#a)"/><text x="665.0" y="802" text-anchor="middle" font-size="12">undo()</text>
+<line x1="855.0" y1="869" x2="665.0" y2="869" stroke="#49356d"  marker-end="url(#a)"/><text x="760.0" y="860" text-anchor="middle" font-size="12">save(); restore(previous)</text>
+<line x1="475.0" y1="927" x2="1045.0" y2="927" stroke="#49356d"  marker-end="url(#a)"/><text x="760.0" y="918" text-anchor="middle" font-size="12">update_meal</text>
+<line x1="285.0" y1="985" x2="95.0" y2="985" stroke="#49356d" stroke-dasharray="6 4" marker-end="url(#a)"/><text x="190.0" y="976" text-anchor="middle" font-size="12">Restored state</text>
+<line x1="95.0" y1="1043" x2="285.0" y2="1043" stroke="#49356d"  marker-end="url(#a)"/><text x="190.0" y="1034" text-anchor="middle" font-size="12">POST redo</text>
+<line x1="285.0" y1="1101" x2="475.0" y2="1101" stroke="#49356d"  marker-end="url(#a)"/><text x="380.0" y="1092" text-anchor="middle" font-size="12">redo(id)</text>
+<line x1="475.0" y1="1159" x2="855.0" y2="1159" stroke="#49356d"  marker-end="url(#a)"/><text x="665.0" y="1150" text-anchor="middle" font-size="12">redo()</text>
+<line x1="855.0" y1="1217" x2="665.0" y2="1217" stroke="#49356d"  marker-end="url(#a)"/><text x="760.0" y="1208" text-anchor="middle" font-size="12">save(); restore(next)</text>
+<line x1="475.0" y1="1275" x2="1045.0" y2="1275" stroke="#49356d"  marker-end="url(#a)"/><text x="760.0" y="1266" text-anchor="middle" font-size="12">update_meal</text>
+<line x1="285.0" y1="1333" x2="95.0" y2="1333" stroke="#49356d" stroke-dasharray="6 4" marker-end="url(#a)"/><text x="190.0" y="1324" text-anchor="middle" font-size="12">Reapplied state</text>
+</g></svg>

@@ -1,0 +1,9 @@
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+[tool.coverage.run]
+source = ["mealplanner", "webapp", "main"]
+branch = true
+omit = ["tests/*"]
+[tool.coverage.report]
+show_missing = true
+fail_under = 80

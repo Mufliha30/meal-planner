@@ -1,0 +1,55 @@
+digraph UML { graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.3, ranksep=0.6, fontname="Arial"]; node [shape=record, style=filled, fillcolor="#f5f0ff", color="#6542a0", fontname="Arial", fontsize=10]; edge [fontname="Arial", fontsize=9, color="#403952"];
+subgraph cluster_0 {label="Presentation";color="#c5b2e3";style=rounded;
+Handler [label="{Handler\nHTTP adapter|—|+ send_json()\l+ do_GET()\l+ do_POST()\l}"];
+Application [label="{Application\nRequest dispatcher|+ goals\l+ meals\l+ planner\l+ users\l+ vision\l+ water\l|- __init__()\l+ dispatch()\l}"];
+}
+subgraph cluster_1 {label="Business logic";color="#c5b2e3";style=rounded;
+MealService [label="{MealService\n|- _db\l- _sessions\l- _strategy\l|- __init__()\l+ set_strategy()\l+ log_meal()\l- _session()\l+ edit_meal()\l+ undo()\l+ redo()\l+ daily_totals()\l+ progress()\l+ list_meals()\l+ require_meal()\l+ delete_meal()\l+ set_profile()\l+ dashboard()\l}"];
+GoalService [label="{GoalService\n|- _db\l|- __init__()\l+ set_goal()\l+ get_goal()\l+ log_weight()\l+ weight_history()\l}"];
+UserService [label="{UserService\n|- _db\l- _tokens\l|- __init__()\l+ register()\l- _hash()\l+ login()\l- _session()\l+ authorize()\l+ logout()\l}"];
+WaterService [label="{WaterService\n|- _db\l|- __init__()\l+ set_water()\l}"];
+PlannerService [label="{PlannerService\n|+ db\l|- __init__()\l+ preferences()\l+ save_preferences()\l+ candidates()\l+ suggest()\l+ grocery()\l+ add_grocery()\l+ update_grocery()\l+ remove_grocery()\l}"];
+VisionService [label="{VisionService\n|—|+ validate_photo()\l- _request()\l+ scan()\l- _parse_foods()\l- _local_chat()\l+ local_scan()\l+ rank_recipes()\l+ barcode()\l}"];
+FakeVisionService [label="{FakeVisionService\n|—|+ analyze()\l}"];
+RecordFactory [label="{RecordFactory\nFactory|—|+ create()\l}"];
+MealEntry [label="{MealEntry\nOriginator|- _calories\l- _carbs\l- _fat\l- _name\l- _phosphorus_mg\l- _portion\l- _potassium_mg\l- _protein\l- _sodium_mg\l|- __init__()\l- _validated()\l- _assign()\l+ as_dict()\l+ validate_edit()\l+ edit()\l+ save()\l+ restore()\l+ name()\l+ calories()\l+ portion()\l+ sodium_mg()\l+ potassium_mg()\l+ phosphorus_mg()\l+ protein()\l+ carbs()\l+ fat()\l}"];
+MealSnapshot [label="{MealSnapshot\nMemento (frozen)|- _calories\l- _carbs\l- _fat\l- _name\l- _phosphorus_mg\l- _portion\l- _potassium_mg\l- _protein\l- _sodium_mg\l|—}"];
+EditHistory [label="{EditHistory\nCaretaker|- _limit\l- _record\l- _redo\l- _undo\l|- __init__()\l+ checkpoint()\l+ undo()\l+ redo()\l}"];
+GoalRecord [label="{GoalRecord\n|+ calories\l|—}"];
+WeightRecord [label="{WeightRecord\n|+ kg\l|—}"];
+LimitStrategy [label="{LimitStrategy\nStrategy (abstract)|—|+ name()\l+ limits()\l+ check()\l+ exceeded()\l}"];
+StandardLimits [label="{StandardLimits\nConcrete strategy|- _calories\l|- __init__()\l+ name()\l+ limits()\l}"];
+RenalLimits [label="{RenalLimits\nConcrete strategy|- _limits\l|- __init__()\l+ name()\l+ limits()\l}"];
+}
+subgraph cluster_2 {label="Data access";color="#c5b2e3";style=rounded;
+Database [label="{Database\n|- _conn\l|- __init__()\l+ close()\l- __enter__()\l- __exit__()\l+ add_meal()\l+ update_meal()\l+ get_meal()\l+ get_meals()\l+ delete_meal()\l+ set_goal()\l+ get_goal()\l+ add_weight()\l+ get_weights()\l+ set_water()\l+ get_water()\l+ set_profile()\l+ get_profile()\l+ add_account()\l+ get_account()\l+ get_planner_preferences()\l+ set_planner_preferences()\l+ get_grocery()\l+ add_grocery()\l+ update_grocery()\l+ remove_grocery()\l}"];
+}
+serve [shape=box, label="serve(path, port)\n«function»"];
+serve -> Handler [style=dashed,label=" creates HTTP server"];
+Handler -> Application [label=" dispatches"];
+Application -> MealService [dir=both,arrowtail=diamond,arrowhead=none];
+Application -> GoalService [dir=both,arrowtail=diamond,arrowhead=none];
+Application -> UserService [dir=both,arrowtail=diamond,arrowhead=none];
+Application -> WaterService [dir=both,arrowtail=diamond,arrowhead=none];
+Application -> PlannerService [dir=both,arrowtail=diamond,arrowhead=none];
+Application -> VisionService [dir=both,arrowtail=odiamond,arrowhead=none];
+MealService -> EditHistory [dir=both,arrowtail=diamond,arrowhead=none,label=" 0..*"];
+EditHistory -> MealEntry [arrowhead=none,label=" 1"];
+EditHistory -> MealSnapshot [dir=both,arrowtail=diamond,arrowhead=none,label=" 0..*"];
+MealEntry -> MealSnapshot [style=dashed,label=" creates/restores"];
+MealService -> LimitStrategy [dir=both,arrowtail=odiamond,arrowhead=none,label=" 1"];
+StandardLimits -> LimitStrategy [arrowhead=empty];
+RenalLimits -> LimitStrategy [arrowhead=empty];
+MealService -> RecordFactory [style=dashed];
+GoalService -> RecordFactory [style=dashed];
+RecordFactory -> MealEntry [style=dashed,label=" creates"];
+RecordFactory -> GoalRecord [style=dashed];
+RecordFactory -> WeightRecord [style=dashed];
+VisionService -> FakeVisionService [style=dashed];
+VisionService -> MealEntry [style=dashed,label=" validates"];
+MealService -> Database [arrowhead=none,label=" uses"];
+GoalService -> Database [arrowhead=none,label=" uses"];
+UserService -> Database [arrowhead=none,label=" uses"];
+WaterService -> Database [arrowhead=none,label=" uses"];
+PlannerService -> Database [arrowhead=none,label=" uses"];
+}
