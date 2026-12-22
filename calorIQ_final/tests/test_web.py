@@ -333,3 +333,27 @@ def test_offline_sample_barcode_and_decoder(api):
     )
     with urllib.request.urlopen(api.url + "/zxing.min.js") as response:
         assert response.status == 200 and len(response.read()) > 10000
+
+
+def test_phase3_http_roundtrip(api):
+    api("profile", value="renal")
+    s = api(
+        "add",
+        meal={
+            "name": "Classroom test",
+            "calories": 300,
+            "sodium_mg": 2500,
+            "photos": ["a.jpg", "b.jpg"],
+        },
+    )
+    assert s["alerts"][0]["nutrient"] == "sodium_mg"
+    mid = s["meals"][0]["id"]
+    assert api("edit", id=mid, meal={"photos": ["c.jpg"]})["meals"][0]["photos"] == [
+        "c.jpg"
+    ]
+    assert api("undo", id=mid)["meals"][0]["photos"] == ["a.jpg", "b.jpg"]
+    data = json.loads(api("export", format="json")["content"])
+    assert data["meals"][0]["photos"] == ["a.jpg", "b.jpg"]
+    assert "photos" in api("export", format="csv")["content"]
+    assert api("edit", 400, id=mid, meal={"sodium_mg": -1})["error"]
+    assert api("redo", id=mid)["meals"][0]["photos"] == ["c.jpg"]

@@ -7,8 +7,10 @@ import secrets
 from datetime import date, timedelta
 
 from mealplanner.database import Database
+from mealplanner.export import CsvExport, JsonExport
 from mealplanner.factory import RecordFactory
 from mealplanner.memento import EditHistory, MealEntry
+from mealplanner.observer import AlertListener, AlertPublisher, LimitAlert
 from mealplanner.strategy import LimitStrategy, RenalLimits, StandardLimits
 
 
@@ -19,6 +21,9 @@ class MealService:
         self._db = db
         self._strategy = strategy or StandardLimits()
         self._sessions: dict[int, tuple[MealEntry, EditHistory]] = {}
+        self.alerts = AlertPublisher()
+        self._alert_listener = AlertListener()
+        self.alerts.subscribe(self._alert_listener)
 
     def set_strategy(self, strategy: LimitStrategy) -> None:
         """Swap the diet profile at runtime."""
@@ -26,7 +31,9 @@ class MealService:
 
     def log_meal(self, user: str, day: str, **data) -> int:
         entry = RecordFactory.create("meal", **data)
-        return self._db.add_meal(user, day, entry)
+        meal_id = self._db.add_meal(user, day, entry)
+        self.refresh_alerts(user, day)
+        return meal_id
 
     def _session(self, meal_id: int) -> tuple[MealEntry, EditHistory]:
         if meal_id not in self._sessions:
@@ -42,12 +49,14 @@ class MealService:
         history.checkpoint()
         entry.edit(**changes)
         self._db.update_meal(meal_id, entry)
+        self.refresh_alerts(*self._db.meal_context(meal_id))
 
     def undo(self, meal_id: int) -> bool:
         entry, history = self._session(meal_id)
         ok = history.undo()
         if ok:
             self._db.update_meal(meal_id, entry)
+            self.refresh_alerts(*self._db.meal_context(meal_id))
         return ok
 
     def redo(self, meal_id: int) -> bool:
@@ -55,6 +64,7 @@ class MealService:
         ok = history.redo()
         if ok:
             self._db.update_meal(meal_id, entry)
+            self.refresh_alerts(*self._db.meal_context(meal_id))
         return ok
 
     def daily_totals(self, user: str, day: str) -> dict[str, float]:
@@ -93,13 +103,39 @@ class MealService:
             raise ValueError("Meal not found for this account and date.")
 
     def delete_meal(self, meal_id):
+        context = self._db.meal_context(meal_id)
         self._db.delete_meal(meal_id)
         self._sessions.pop(meal_id, None)
+        if context:
+            self.refresh_alerts(*context)
 
     def set_profile(self, user, profile):
         if profile not in ("standard", "renal"):
             raise ValueError("Choose standard or renal demo profile.")
         self._db.set_profile(user, profile)
+
+    def export_meals(self, user, day, format_name):
+        strategy = {"json": JsonExport(), "csv": CsvExport()}.get(format_name)
+        if strategy is None:
+            raise ValueError("Choose JSON or CSV export.")
+        return strategy.export(day, self.list_meals(user, day))
+
+    def refresh_alerts(self, user, day):
+        goal = self._db.get_goal(user) or 2000
+        strategy = (
+            RenalLimits(calories=goal)
+            if self._db.get_profile(user) == "renal"
+            else StandardLimits(goal)
+        )
+        totals = self.daily_totals(user, day)
+        limits = strategy.limits()
+        alerts = tuple(
+            LimitAlert(nutrient, totals[nutrient], limits[nutrient])
+            for nutrient in strategy.exceeded(totals)
+            if nutrient != "calories"
+        )
+        self.alerts.publish(user, day, alerts)
+        return self._alert_listener.current(user, day)
 
     def dashboard(self, user, day):
         goal = self._db.get_goal(user) or 2000
@@ -108,6 +144,7 @@ class MealService:
             RenalLimits(calories=goal) if profile == "renal" else StandardLimits(goal)
         )
         progress = self.progress(user, day)
+        alerts = self.refresh_alerts(user, day)
         week = [
             {"day": str(d), "calories": self.daily_totals(user, str(d))["calories"]}
             for d in [
@@ -116,6 +153,7 @@ class MealService:
         ]
         return dict(
             meals=self.list_meals(user, day),
+            alerts=alerts,
             goal=goal,
             profile=profile,
             weights=self._db.get_weights(user),

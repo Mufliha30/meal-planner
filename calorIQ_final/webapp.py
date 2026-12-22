@@ -48,6 +48,12 @@ class Application:
         elif action in ("undo", "redo"):
             if not getattr(self.meals, action)(mid):
                 raise ValueError("No more edits to " + action)
+        elif action == "export":
+            format_name = p["format"]
+            return {
+                "content": self.meals.export_meals(user, day, format_name),
+                "filename": f"calorIQ-{day}.{format_name}",
+            }
         elif action == "goal":
             self.goals.set_goal(user, float(p["value"]))
         elif action == "weight":
